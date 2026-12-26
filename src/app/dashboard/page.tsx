@@ -53,6 +53,14 @@ export default async function DashboardPage() {
           >
             Home
           </Link>
+          {user.role === "admin" ? (
+            <Link
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 font-medium text-rose-700 transition hover:bg-rose-100"
+              href="/admin"
+            >
+              Admin area
+            </Link>
+          ) : null}
         </div>
 
         {user.role === "admin" ? (

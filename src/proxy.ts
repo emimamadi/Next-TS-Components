@@ -17,7 +17,9 @@ export async function proxy(request: NextRequest) {
 
   const isProtectedRoute = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
-  if (!isProtectedRoute) {
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (!isProtectedRoute && !isAdminRoute) {
     return NextResponse.next();
   }
 
@@ -30,9 +32,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  if (isAdminRoute && session.role !== "admin") {
+    return NextResponse.redirect(new URL("/unauthorized", request.url));
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/dashboard"],
+  matcher: ["/dashboard/:path*", "/dashboard", "/admin/:path*", "/admin"],
 };

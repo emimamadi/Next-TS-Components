@@ -15,8 +15,8 @@ export const AUTH_SECRET = process.env.AUTH_SECRET ?? "demo-secret-change-me";
 const users: AuthUser[] = [
   {
     id: "user-admin",
-    name: "Admin User",
-    email: "admin@demo.com",
+    name: "Emad",
+    email: "emad",
     role: "admin",
   },
   {
@@ -28,7 +28,7 @@ const users: AuthUser[] = [
 ];
 
 const passwordMap: Record<string, string> = {
-  "admin@demo.com": "admin123",
+  emad: "emad",
   "user@demo.com": "user123",
 };
 
@@ -74,6 +74,20 @@ async function createSignature(value: string): Promise<string> {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function signaturesMatch(actual: string, expected: string): boolean {
+  if (actual.length !== expected.length) {
+    return false;
+  }
+
+  let difference = 0;
+
+  for (let index = 0; index < actual.length; index += 1) {
+    difference |= actual.charCodeAt(index) ^ expected.charCodeAt(index);
+  }
+
+  return difference === 0;
+}
+
 export function authenticateUser(email: string, password: string): AuthUser | null {
   const normalizedEmail = email.trim().toLowerCase();
   const user = users.find((entry) => entry.email === normalizedEmail);
@@ -95,6 +109,7 @@ export async function createSessionCookieValue(user: AuthUser): Promise<string> 
     name: user.name,
     email: user.email,
     role: user.role,
+    expiresAt: Date.now() + 60 * 60 * 24 * 1000,
   };
 
   const encoded = encodeBase64Url(JSON.stringify(payload));
@@ -116,12 +131,14 @@ export async function parseSessionCookie(value: string | undefined): Promise<Aut
 
   const expectedSignature = await createSignature(encoded);
 
-  if (signature !== expectedSignature) {
+  if (!signaturesMatch(signature, expectedSignature)) {
     return null;
   }
 
   try {
-    const parsed = JSON.parse(decodeBase64Url(encoded)) as Partial<AuthUser>;
+    const parsed = JSON.parse(decodeBase64Url(encoded)) as Partial<AuthUser> & {
+      expiresAt?: number;
+    };
 
     if (!parsed.id || !parsed.email || !parsed.role || !parsed.name) {
       return null;
@@ -129,6 +146,16 @@ export async function parseSessionCookie(value: string | undefined): Promise<Aut
 
     if (parsed.role !== "admin" && parsed.role !== "user") {
       return null;
+    }
+
+    if (parsed.expiresAt !== undefined) {
+      if (
+        typeof parsed.expiresAt !== "number" ||
+        !Number.isFinite(parsed.expiresAt) ||
+        parsed.expiresAt <= Date.now()
+      ) {
+        return null;
+      }
     }
 
     return {

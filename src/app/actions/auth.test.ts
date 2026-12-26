@@ -63,13 +63,13 @@ describe("loginAction", () => {
   it("sets a session and redirects to the requested internal path", async () => {
     (authenticateUser as jest.Mock).mockReturnValue({
       id: "user-admin",
-      name: "Admin User",
-      email: "admin@demo.com",
+      name: "Emad",
+      email: "emad",
       role: "admin",
     });
     const formData = new FormData();
-    formData.set("email", "admin@demo.com");
-    formData.set("password", "admin123");
+    formData.set("email", "emad");
+    formData.set("password", "emad");
     formData.set("redirect", "/dashboard");
 
     await expect(loginAction(undefined, formData)).rejects.toThrow("REDIRECT:/dashboard");
@@ -91,13 +91,13 @@ describe("loginAction", () => {
     async (target) => {
       (authenticateUser as jest.Mock).mockReturnValue({
         id: "user-admin",
-        name: "Admin User",
-        email: "admin@demo.com",
+        name: "Emad",
+        email: "emad",
         role: "admin",
       });
       const formData = new FormData();
-      formData.set("email", "admin@demo.com");
-      formData.set("password", "admin123");
+      formData.set("email", "emad");
+      formData.set("password", "emad");
       formData.set("redirect", target);
 
       await expect(loginAction(undefined, formData)).rejects.toThrow("REDIRECT:/dashboard");

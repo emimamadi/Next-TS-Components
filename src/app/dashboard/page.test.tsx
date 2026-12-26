@@ -17,14 +17,14 @@ describe("Dashboard page", () => {
   it("renders the user dashboard when a valid session exists", async () => {
     (auth.getSession as jest.Mock).mockResolvedValue({
       id: "user-admin",
-      name: "Admin User",
-      email: "admin@demo.com",
+      name: "Emad",
+      email: "emad",
       role: "admin",
     });
 
     render(await DashboardPage());
 
-    expect(screen.getByText("Welcome, Admin User")).toBeInTheDocument();
+    expect(screen.getByText("Welcome, Emad")).toBeInTheDocument();
     expect(screen.getByText("Role: admin")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
     expect(screen.getByText("Admin privileges are active")).toBeInTheDocument();

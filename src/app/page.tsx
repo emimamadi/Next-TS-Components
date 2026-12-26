@@ -38,6 +38,14 @@ export default async function Home() {
                 >
                   Dashboard
                 </Link>
+                {user.role === "admin" ? (
+                  <Link
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 font-medium text-rose-700 transition hover:bg-rose-100"
+                    href="/admin"
+                  >
+                    Admin
+                  </Link>
+                ) : null}
               </>
             ) : (
               <Link
@@ -75,7 +83,7 @@ export default async function Home() {
         <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-50 p-6">
           <h2 className="text-xl font-semibold">Demo credentials</h2>
           <ul className="mt-4 space-y-2 text-slate-600">
-            <li>Admin: admin@demo.com / admin123</li>
+            <li>Admin: emad / emad</li>
             <li>User: user@demo.com / user123</li>
           </ul>
         </div>

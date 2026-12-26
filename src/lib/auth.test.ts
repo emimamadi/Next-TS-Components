@@ -6,22 +6,23 @@ import {
 
 describe("auth utility", () => {
   it("authenticates valid admin credentials", () => {
-    expect(authenticateUser("admin@demo.com", "admin123")).toMatchObject({
-      email: "admin@demo.com",
+    expect(authenticateUser("emad", "emad")).toMatchObject({
+      name: "Emad",
+      email: "emad",
       role: "admin",
     });
   });
 
   it("rejects invalid credentials", () => {
-    expect(authenticateUser("admin@demo.com", "wrong-password")).toBeNull();
-    expect(authenticateUser("unknown@demo.com", "admin123")).toBeNull();
+    expect(authenticateUser("emad", "wrong-password")).toBeNull();
+    expect(authenticateUser("unknown@demo.com", "emad")).toBeNull();
   });
 
   it("creates and parses a signed session cookie", async () => {
     const user = {
       id: "user-admin",
-      name: "Admin User",
-      email: "admin@demo.com",
+      name: "Emad",
+      email: "emad",
       role: "admin" as const,
     };
 
