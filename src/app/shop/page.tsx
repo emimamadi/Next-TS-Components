@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { updateCartItems, useCartItems } from "@/lib/cart";
-
-type Product = {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  rating: number;
-  description: string;
-  icon: string;
-  color: string;
-};
+import {
+  addCartItem,
+  getCartItemCount,
+  updateCartItems,
+  useCartItems,
+  type CartProduct,
+} from "@/lib/cart";
 
 type SortOption = "featured" | "price-low" | "price-high" | "rating";
 
-const products: Product[] = [
+const products: CartProduct[] = [
   { id: 101, name: "Arc Desk Lamp", category: "Lighting", price: 89, rating: 4.9, description: "A sculptural lamp for focused, warm workspaces.", icon: "💡", color: "from-amber-100 to-yellow-50" },
   { id: 102, name: "Cloud Headphones", category: "Audio", price: 149, rating: 4.8, description: "Immersive sound with soft everyday comfort.", icon: "🎧", color: "from-violet-100 to-fuchsia-50" },
   { id: 103, name: "Transit Backpack", category: "Bags", price: 72, rating: 4.7, description: "A balanced daily bag built for movement.", icon: "🎒", color: "from-orange-100 to-amber-50" },
@@ -58,18 +53,10 @@ export default function ShopPage() {
   }, [category, maxPrice, search, sort]);
 
   const visible = filtered.slice(0, limit);
-  const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const itemCount = getCartItemCount(cartItems);
 
-  const addToCart = (product: Product) => {
-    updateCartItems((current) => {
-      const existing = current.find((item) => item.id === product.id);
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-        );
-      }
-      return [...current, { ...product, quantity: 1 }];
-    });
+  const addToCart = (product: CartProduct) => {
+    updateCartItems((current) => addCartItem(current, product));
   };
 
   return (

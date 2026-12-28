@@ -8,6 +8,7 @@ import {
   authenticateUser,
   createSessionCookieValue,
 } from "@/lib/auth";
+import { getSafeRedirectPath } from "@/lib/redirect";
 
 export type LoginState = {
   errors?: {
@@ -17,22 +18,6 @@ export type LoginState = {
   };
   message?: string;
 };
-
-function getSafeRedirectPath(value: FormDataEntryValue | null): string {
-  const fallback = "/dashboard";
-
-  if (typeof value !== "string" || !value.startsWith("/")) {
-    return fallback;
-  }
-
-  const destination = new URL(value, "http://localhost");
-
-  if (destination.origin !== "http://localhost") {
-    return fallback;
-  }
-
-  return `${destination.pathname}${destination.search}${destination.hash}`;
-}
 
 export async function loginAction(
   prevState: LoginState | undefined,

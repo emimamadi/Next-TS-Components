@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { updateCartItems, useCartItems } from "@/lib/cart";
+import {
+  getCartTotals,
+  removeCartItem,
+  setCartItemQuantity,
+  updateCartItems,
+  useCartItems,
+} from "@/lib/cart";
 
 export default function CartPage() {
   const items = useCartItems();
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const shipping = subtotal > 0 ? 12 : 0;
+  const { subtotal, shipping, total } = getCartTotals(items);
 
   if (items.length === 0) {
     return (
@@ -67,9 +72,7 @@ export default function CartPage() {
                         onChange={(event) => {
                           const quantity = Number(event.target.value);
                           updateCartItems((currentItems) =>
-                            currentItems.map((currentItem) =>
-                              currentItem.id === item.id ? { ...currentItem, quantity } : currentItem,
-                            ),
+                            setCartItemQuantity(currentItems, item.id, quantity),
                           );
                         }}
                       >
@@ -82,7 +85,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        updateCartItems((currentItems) => currentItems.filter((currentItem) => currentItem.id !== item.id))
+                        updateCartItems((currentItems) => removeCartItem(currentItems, item.id))
                       }
                       className="text-sm font-medium text-rose-600 hover:text-rose-500"
                     >
@@ -109,7 +112,7 @@ export default function CartPage() {
             <div className="mt-5 border-t border-slate-200 pt-4">
               <div className="flex items-center justify-between text-base font-semibold">
                 <span>Total</span>
-                <span>${(subtotal + shipping).toFixed(2)}</span>
+                <span>${total.toFixed(2)}</span>
               </div>
             </div>
             <Link

@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { updateCartItems, useCartItems } from "@/lib/cart";
+import {
+  getCartTotals,
+  removeCartItem,
+  setCartItemQuantity,
+  updateCartItems,
+  useCartItems,
+} from "@/lib/cart";
 
 export default function ShopCartPage() {
   const items = useCartItems();
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const shipping = subtotal > 0 ? 12 : 0;
+  const { subtotal, shipping, total } = getCartTotals(items);
 
   if (!items.length) {
     return (
@@ -54,9 +59,7 @@ export default function ShopCartPage() {
                         onChange={(event) => {
                           const quantity = Number(event.target.value);
                           updateCartItems((current) =>
-                            current.map((currentItem) =>
-                              currentItem.id === item.id ? { ...currentItem, quantity } : currentItem,
-                            ),
+                            setCartItemQuantity(current, item.id, quantity),
                           );
                         }}
                         className="h-10 rounded-full border border-slate-900/10 bg-white px-3 text-slate-900"
@@ -66,7 +69,7 @@ export default function ShopCartPage() {
                     </label>
                     <button
                       type="button"
-                      onClick={() => updateCartItems((current) => current.filter((currentItem) => currentItem.id !== item.id))}
+                      onClick={() => updateCartItems((current) => removeCartItem(current, item.id))}
                       className="text-sm font-bold text-rose-700"
                     >
                       Remove
@@ -84,7 +87,7 @@ export default function ShopCartPage() {
               <div className="flex justify-between"><span>Shipping</span><span className="font-bold text-white">${shipping.toFixed(2)}</span></div>
             </div>
             <div className="mt-6 flex justify-between border-t border-white/15 pt-5 text-lg font-bold">
-              <span>Total</span><span>${(subtotal + shipping).toFixed(2)}</span>
+              <span>Total</span><span>${total.toFixed(2)}</span>
             </div>
             <Link href="/shop/checkout" className="mt-6 flex h-12 items-center justify-center rounded-full bg-amber-300 text-sm font-bold text-slate-900">Proceed to checkout</Link>
           </aside>

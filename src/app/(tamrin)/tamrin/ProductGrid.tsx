@@ -1,68 +1,43 @@
-// async function fetchData() {
-//       const res = await fetch('https://dummyjson.com/products');
-//       const data = await res.json();
-//       setProductsData(data.products);
-//   }
-
-export async function getData() {
-  const res = await fetch("https://dummyjson.com/products");
-  const data = await res.json();
-  const allData = data.products;
-
-  return allData;
-}
-
-import React from "react";
 import ProductList from "./ProductList";
+
+type DemoProduct = {
+  id: number;
+  title: string;
+};
+
+export async function getData(): Promise<DemoProduct[]> {
+  try {
+    const response = await fetch("https://dummyjson.com/products", {
+      next: { revalidate: 3600 },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to load products (${response.status}).`);
+    }
+
+    const data: unknown = await response.json();
+    const products =
+      typeof data === "object" &&
+      data !== null &&
+      "products" in data &&
+      Array.isArray(data.products)
+        ? data.products
+        : [];
+
+    return products.filter(
+      (item): item is DemoProduct =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as Record<string, unknown>).id === "number" &&
+        typeof (item as Record<string, unknown>).title === "string",
+    );
+  } catch (error) {
+    console.error("Unable to load the demo product grid.", error);
+    return [];
+  }
+}
 
 export const ProductGrid = async () => {
   const allData = await getData();
-  return (
-
-
-    <ProductList allData={allData}/>
-    // <div>
-    //   <h1>Fetched Data</h1>
-    //   {allData ? (
-    //     <ul>
-    //       {allData.map((item: any) => (
-    //         <li key={item.id}>{item.title}</li>
-    //       ))}
-    //     </ul>
-    //   ) : (
-    //     <p>No data available</p>
-    //   )}
-    // </div>
-  );
+  return <ProductList allData={allData} />;
 };
-
-
-
-
-
-// import React from 'react'
-
-// // export default function ProductGrid() {
-// //   return (
-// //     <div>ProductGrid</div>
-// //   )
-// // }
-
-// type product ={
-//   title:string
-// }
-
-// // components/ProductList.jsx
-
-// export default function ProductGrid({ products }:{products:product}) {
-//   return (
-//     <div>
-//       {products.map((product:any) => (
-//         <div key={product.id}>
-//           <h3>{product.title}</h3>
-//           <p>${product.price}</p>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// }

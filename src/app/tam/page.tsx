@@ -1,17 +1,6 @@
-import React from "react";
-
 import But from "./But";
 
-
-///
-// :root {
-//   /* --background: #ffffff; */   -----------------------------
-//   --foreground: #171717;
-// }
-
-////
-
-export default function page() {
+export default function Page() {
   return (
     <div>
       <But

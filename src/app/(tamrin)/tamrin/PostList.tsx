@@ -4,43 +4,46 @@ type Post = {
 };
 
 export default async function PostList() {
-  const response = await fetch("https://api.vercel.app/blog");
-  const posts: Post[] = await response.json();
+  let posts: Post[] = [];
+
+  try {
+    const response = await fetch("https://api.vercel.app/blog", {
+      next: { revalidate: 3600 },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to load posts (${response.status}).`);
+    }
+
+    const data: unknown = await response.json();
+
+    if (
+      Array.isArray(data) &&
+      data.every(
+        (post) =>
+          typeof post === "object" &&
+          post !== null &&
+          typeof (post as Record<string, unknown>).id === "string" &&
+          typeof (post as Record<string, unknown>).title === "string",
+      )
+    ) {
+      posts = data as Post[];
+    }
+  } catch (error) {
+    console.error("Unable to load the demo post list.", error);
+  }
 
   return (
     <div className="my-20">
-      <ul className="flex flex-col gap-2">
-        {posts.map((post) => (
-          <li key={post.id}>{post.title}</li>
-        ))}
-      </ul>
+      {posts.length > 0 ? (
+        <ul className="flex flex-col gap-2">
+          {posts.map((post) => (
+            <li key={post.id}>{post.title}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-slate-600">Posts are temporarily unavailable.</p>
+      )}
     </div>
   );
 }
-
-// app/products/page.jsx
-
-// import ProductGrid from "./ProductGrid";
-
-// async function getProducts() {
-//   const res = await fetch("https://dummyjson.com/products");
-//   return res.json();
-// }
-
-// export default async function ProductsPage() {
-//   const { products } = await getProducts();
-
-//   return <ProductGrid products={products} />;
-// }
-
-// export default function ProductList({Result}:{Result:Promise<{ id: string; title: string }[]>}) {
-
-//     console.log("Product list ==",Result, )
-//   return (
-//     <>
-
-//     <div>ProductList</div>
-//     <div className=""></div>
-//     </>
-//   )
-// }

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { updateCartItems, useCartItems } from "@/lib/cart";
+import {
+  getCartTotals,
+  updateCartItems,
+  useCartItems,
+} from "@/lib/cart";
 
 export default function ShopCheckoutPage() {
   const items = useCartItems();
   const [submitted, setSubmitted] = useState(false);
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const shipping = subtotal > 0 ? 12 : 0;
+  const { subtotal, shipping, total } = getCartTotals(items);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -89,7 +92,7 @@ export default function ShopCheckoutPage() {
               <div className="mt-6 space-y-3 border-t border-white/15 pt-5 text-sm text-slate-300">
                 <div className="flex justify-between"><span>Subtotal</span><span className="font-bold text-white">${subtotal.toFixed(2)}</span></div>
                 <div className="flex justify-between"><span>Shipping</span><span className="font-bold text-white">${shipping.toFixed(2)}</span></div>
-                <div className="flex justify-between border-t border-white/15 pt-4 text-lg font-bold text-white"><span>Total</span><span>${(subtotal + shipping).toFixed(2)}</span></div>
+                <div className="flex justify-between border-t border-white/15 pt-4 text-lg font-bold text-white"><span>Total</span><span>${total.toFixed(2)}</span></div>
               </div>
             </aside>
           </div>

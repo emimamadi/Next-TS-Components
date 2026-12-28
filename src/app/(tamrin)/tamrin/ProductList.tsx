@@ -1,5 +1,5 @@
 type Product = {
-  id: string;
+  id: number;
   title: string;
 };
 

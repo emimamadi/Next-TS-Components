@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { updateCartItems, useCartItems } from "@/lib/cart";
-
-type Product = {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  rating: number;
-  description: string;
-  icon: string;
-  color: string;
-};
+import {
+  addCartItem,
+  getCartItemCount,
+  updateCartItems,
+  useCartItems,
+  type CartProduct,
+} from "@/lib/cart";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "rating";
 
-const products: Product[] = [
+const products: CartProduct[] = [
   { id: 1, name: "Everyday Backpack", category: "Accessories", price: 64, rating: 4.8, description: "A lightweight carry-all with room for your daily essentials.", icon: "🎒", color: "from-amber-100 to-orange-50" },
   { id: 2, name: "Studio Headphones", category: "Electronics", price: 129, rating: 4.9, description: "Comfortable over-ear sound for work, travel, and downtime.", icon: "🎧", color: "from-violet-100 to-indigo-50" },
   { id: 3, name: "Ceramic Pour-over Set", category: "Home", price: 42, rating: 4.7, description: "A simple, considered setup for a better morning coffee.", icon: "☕", color: "from-rose-100 to-orange-50" },
@@ -65,20 +60,10 @@ export default function ProductsPage() {
   }, [category, maxPrice, sortBy]);
 
   const visibleProducts = filteredProducts.slice(0, limit);
-  const itemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const itemCount = getCartItemCount(cartItems);
 
-  const addToCart = (product: Product) => {
-    updateCartItems((currentItems) => {
-      const existingItem = currentItems.find((item) => item.id === product.id);
-
-      if (existingItem) {
-        return currentItems.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
-        );
-      }
-
-      return [...currentItems, { ...product, quantity: 1 }];
-    });
+  const addToCart = (product: CartProduct) => {
+    updateCartItems((currentItems) => addCartItem(currentItems, product));
   };
 
   return (
